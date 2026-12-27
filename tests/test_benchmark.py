@@ -4,7 +4,7 @@ import pytest
 
 from fraudguard.data import chronological_split
 from fraudguard.evaluate import _get_probabilities, evaluate_model
-from scripts.benchmark import budget_metrics, validation_threshold
+from scripts.benchmark import budget_metrics, fraud_ranks, validation_threshold
 
 
 def test_equal_timestamps_stay_together():
@@ -17,6 +17,10 @@ def test_equal_timestamps_stay_together():
 def test_budget_is_exact_with_ties():
     result = budget_metrics([0, 1, 1, 0], [1, 1, 1, 1], 0.5)
     assert result == {"reviewed": 2, "frauds_found": 1, "precision": 0.5, "recall": 0.5}
+
+
+def test_fraud_ranks_follow_the_budget_order():
+    assert fraud_ranks([0, 1, 0, 1], [0.9, 0.5, 0.5, 0.7]) == [2, 3]
 
 
 def test_threshold_is_selected_from_validation_scores():

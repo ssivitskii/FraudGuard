@@ -52,6 +52,12 @@ def budget_metrics(y, scores, fraction: float = 0.01) -> dict:
     }
 
 
+def fraud_ranks(y, scores) -> list[int]:
+    """1-based queue positions of the frauds; same ordering as budget_metrics."""
+    y, scores = validated_arrays(y, scores)
+    return (np.flatnonzero(y[np.argsort(-scores, kind="stable")]) + 1).tolist()
+
+
 def validation_threshold(y, scores) -> float:
     y, scores = validated_arrays(y, scores)
     if len(np.unique(y)) != 2:
@@ -142,6 +148,7 @@ def main() -> None:
         "validation": validations,
         "selected_model": selected,
         "test": metrics(test.Class, scores, thresholds[selected]),
+        "test_fraud_ranks": fraud_ranks(test.Class, scores),
         "eda": {
             "rows": len(frame),
             "missing_values": int(frame.isna().sum().sum()),
