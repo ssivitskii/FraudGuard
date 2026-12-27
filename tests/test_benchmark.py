@@ -1,3 +1,7 @@
+import json
+import re
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -21,6 +25,17 @@ def test_budget_is_exact_with_ties():
 
 def test_fraud_ranks_follow_the_budget_order():
     assert fraud_ranks([0, 1, 0, 1], [0.9, 0.5, 0.5, 0.7]) == [2, 3]
+
+
+def test_demo_page_shows_the_reported_ranks():
+    root = Path(__file__).parents[1]
+    report = json.loads((root / "reports/creditcard.json").read_text())
+    page = (root / "docs/index.html").read_text(encoding="utf-8")
+    ranks = [int(n) for n in re.findall(r"\d+", re.search(r"RANKS = \[(.*?)\]", page, re.S)[1])]
+    top = report["test"]["top_1_percent"]
+    assert ranks == report["test_fraud_ranks"]
+    assert sum(rank <= top["reviewed"] for rank in ranks) == top["frauds_found"]
+    assert f"TOTAL = {report['splits']['test']['rows']};" in page
 
 
 def test_threshold_is_selected_from_validation_scores():

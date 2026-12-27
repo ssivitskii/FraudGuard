@@ -14,6 +14,8 @@
   <a href="#evidence-and-limits">Limits</a>
 </p>
 
+**Live demo:** [choose how many payments to check and see which frauds get caught](https://ssivitskii.github.io/FraudGuard/).
+
 ## Overview
 
 **Imbalanced classification with chronological validation and an explicit review budget.**

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudGuard: how much fraud can you catch?</title>
+<meta name="description" content="Choose how many card payments get checked and see which of the 77 frauds the model catches. Real test results.">
+<meta name="theme-color" content="#ff4053">
+<meta property="og:title" content="FraudGuard: how much fraud can you catch?">
+<meta property="og:description" content="Choose how many card payments get checked and see which of the 77 frauds the model catches.">
+<meta property="og:image" content="https://ssivitskii.github.io/FraudGuard/assets/demo/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff4053'/><circle cx='16' cy='16' r='8' fill='white'/></svg>">
+<style>
+/* STIX Two Text: Copyright 2001-2021 The STIX Fonts Project Authors, SIL Open Font License 1.1 */
+@font-face { font-family: "STIX Two"; src: url(assets/demo/stix-two-text.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+:root { --red: #ff4053; --dim: #cc3342; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--red); color: #000; font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 40px 48px 64px; }
+h1, h2, .button { font-family: "STIX Two", Georgia, serif; font-weight: 500; }
+h1 { margin: 0; font-size: clamp(50px, 7.4vw, 94px); line-height: 1; letter-spacing: -.022em; }
+h1 span { display: block; white-space: nowrap; }
+h2 { margin: 0 0 8px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -.015em; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #000; outline-offset: 4px; border-radius: 4px; }
+.top { display: grid; grid-template-columns: 1fr minmax(0, 500px); gap: 56px; align-items: center; }
+.frauds { display: grid; grid-template-columns: repeat(11, 1fr); gap: 11px; }
+.frauds i { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgb(0 0 0 / .55); cursor: pointer; }
+.frauds i.on { background: #fff; border-color: #fff; }
+.note { margin-top: 16px; font-size: 16px; }
+.control { margin-top: 44px; }
+.control label { display: block; margin-bottom: 14px; }
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #fff var(--fill), var(--dim) var(--fill)); }
+input[type=range]::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #fff var(--fill), var(--dim) var(--fill)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -14px; border: 0; border-radius: 50%; background: #000; }
+input[type=range]::-moz-range-thumb { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #000; }
+.ticks { position: relative; height: 24px; margin: 4px 20px 0; font-size: 15px; }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.result { display: flex; justify-content: space-between; align-items: center; gap: 24px 48px; margin-top: 28px; }
+.result p { font-size: 20px; font-variant-numeric: tabular-nums; }
+.button { flex: none; min-width: 344px; padding: 14px 26px 15px; border: 0; border-radius: 12px; background: #000; color: #fff; font-size: 23px; line-height: 1.2; cursor: pointer; }
+.button:disabled { background: var(--dim); color: #000; cursor: default; }
+.wall { margin-top: 88px; }
+canvas { display: block; width: calc(100% + 10px); margin: 19px -5px 0; cursor: pointer; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; font-size: 16px; }
+.key span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 8px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
+.about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: 80px; }
+.about h2 { font-size: 26px; }
+footer { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 48px; }
+@media (max-width: 860px) {
+  main { padding: 28px 20px 48px; }
+  .top { grid-template-columns: 1fr; gap: 28px; }
+  h1 { font-size: clamp(44px, 14.2vw, 94px); }
+  .frauds { gap: 7px; }
+  .control { margin-top: 32px; }
+  .result { flex-direction: column; align-items: stretch; margin-top: 20px; }
+  .result p { font-size: 18px; min-height: 4.5em; }
+  .button { min-width: 0; padding-inline: 12px; font-size: min(21px, 5.4vw); }
+  .wall { margin-top: 56px; }
+  .about { grid-template-columns: 1fr; margin-top: 56px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1><span>Check <b id="share" style="font-weight:inherit">1%</b></span><span>of payments,</span><span>catch <b id="recall" style="font-weight:inherit">87%</b></span><span>of fraud.</span></h1>
+    <div>
+      <div class="frauds" id="frauds" role="img" aria-label="67 of 77 frauds caught"></div>
+      <p class="note">Each circle is one fraud, <span id="caught">67 of 77</span> caught. Pick an empty one to see what it takes.</p>
+    </div>
+  </div>
+
+  <div class="control">
+    <label for="budget">How many payments can your team check?</label>
+    <input type="range" id="budget" min="0" max="1000" step="1" value="471">
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <div class="result">
+      <p id="result">602 payments get checked: 67 are fraud, 535 are fine. Picking 602 at random would catch about 1.</p>
+      <button class="button" id="more" type="button">Catch one more: +184 checks</button>
+    </div>
+  </div>
+
+  <section class="wall">
+    <h2>All 60,140 payments</h2>
+    <p>One dot is one payment. The model puts the most suspicious on the left, and the ten frauds it misses at 1% are scattered further right.</p>
+    <canvas id="wall" role="img" aria-label="All 60,140 test payments sorted by model score. Most frauds sit at the left edge, the last one is number 18,371."></canvas>
+    <div class="key"><span style="--c:#fff">checked</span><span style="--c:var(--dim)">not checked</span><span style="--c:#000">fraud</span></div>
+  </section>
+
+  <section class="about">
+    <div><h2>The data</h2><p>Real card payments from two days in September 2013: 284,807 in total, 492 of them fraud. Published by the <a href="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud">ULB Machine Learning Group</a>.</p></div>
+    <div><h2>The test</h2><p>The model learned from the earlier payments. The 60,140 shown here came last and played no part in training or in choosing the model.</p></div>
+    <div><h2>The limits</h2><p>Two days of history show how well the model sorts payments, not how much money it would save. The published result is the 1% point; the rest of the slider is the same ranking.</p></div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/ssivitskii/FraudGuard">Code and full report</a>
+    <a href="https://github.com/ssivitskii">Stepan Sivitskii on GitHub</a>
+  </footer>
+</main>
+
+<script>
+// Queue positions of the test frauds: "test_fraud_ranks" in reports/creditcard.json.
+const TOTAL = 60140;
+const RANKS = [
+  1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+  28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 55,
+  60, 67, 68, 73, 77, 81, 84, 86, 102, 124, 128, 147, 156, 230, 500, 786, 1132, 2796, 4105, 5781, 7504, 8074, 15570, 16607, 18371,
+];
+const MIN = 10, STEPS = 1000, SPAN = Math.log(TOTAL / MIN);
+const $ = id => document.getElementById(id);
+const num = n => n.toLocaleString("en-US");
+const toStep = k => Math.log(Math.max(k, MIN) / MIN) / SPAN * STEPS;
+const toCount = s => Math.round(MIN * Math.exp(s / STEPS * SPAN));
+const found = k => RANKS.filter(r => r <= k).length;
+const share = k => {
+  const p = k / TOTAL * 100;
+  return (p >= 10 ? p.toFixed(0) : String(+p.toFixed(p >= 1 ? 1 : 2))) + "%";
+};
+let checked = Math.ceil(TOTAL * 0.01), frame = 0;
+
+const dots = RANKS.map(rank => {
+  const dot = document.createElement("i");
+  dot.title = `Number ${num(rank)} in the queue`;
+  dot.onclick = () => glide(rank);
+  return $("frauds").appendChild(dot);
+});
+for (const k of [10, 100, 1000, 10000, TOTAL]) {
+  const tick = document.createElement("span");
+  tick.textContent = k === TOTAL ? "all" : num(k);
+  tick.style.left = toStep(k) / STEPS * 100 + "%";
+  $("ticks").append(tick);
+}
+
+function show(k, fromSlider) {
+  checked = k;
+  const n = found(k), next = RANKS[n], random = Math.round(k * RANKS.length / TOTAL);
+  $("share").textContent = share(k);
+  $("recall").textContent = Math.round(n / RANKS.length * 100) + "%";
+  $("caught").textContent = `${n} of ${RANKS.length}`;
+  $("frauds").setAttribute("aria-label", `${n} of ${RANKS.length} frauds caught`);
+  dots.forEach((dot, i) => dot.classList.toggle("on", i < n));
+  $("result").textContent = `${num(k)} payments get checked: ${n} are fraud, ${num(k - n)} ${k - n === 1 ? "is" : "are"} fine. ` +
+    `Picking ${num(k)} at random would catch ${random ? "about " + random : "none, most likely"}.`;
+  $("more").disabled = !next;
+  $("more").textContent = next ? `Catch one more: +${num(next - k)} check${next - k === 1 ? "" : "s"}` : `All ${RANKS.length} caught`;
+  const slider = $("budget"), at = toStep(k) / STEPS;
+  if (!fromSlider) slider.value = Math.round(at * STEPS);
+  slider.style.setProperty("--fill", `calc(20px + ${at} * (100% - 40px))`);
+  slider.setAttribute("aria-valuetext", `${num(k)} payments, ${n} of ${RANKS.length} frauds caught`);
+  paint();
+}
+
+function glide(target) {
+  cancelAnimationFrame(frame);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show(target);
+  const from = checked, start = performance.now();
+  (function step(now) {
+    const t = Math.min(1, Math.max(0, now - start) / 450), eased = 1 - (1 - t) ** 3;
+    show(t === 1 ? target : Math.round(from * (target / from) ** eased));
+    if (t < 1) frame = requestAnimationFrame(step);
+  })(start);
+}
+
+const wall = $("wall"), pen = wall.getContext("2d");
+let grid;
+function layout() {
+  const width = wall.clientWidth, pitch = width >= 700 ? 3 : 2, ratio = Math.max(2, Math.ceil(devicePixelRatio || 1));
+  const pad = 5, columns = Math.floor((width - pad * 2) / pitch), rows = Math.ceil(TOTAL / columns);
+  const height = rows * pitch + pad * 2;
+  const layer = color => {
+    const canvas = document.createElement("canvas");
+    canvas.width = columns * pitch * ratio; canvas.height = rows * pitch * ratio;
+    const c = canvas.getContext("2d");
+    c.scale(ratio, ratio); c.fillStyle = color;
+    for (let i = 0; i < TOTAL; i++) c.fillRect(Math.floor(i / rows) * pitch, i % rows * pitch, pitch * .68, pitch * .68);
+    return canvas;
+  };
+  wall.width = width * ratio; wall.height = height * ratio; wall.style.height = height + "px";
+  grid = { width, height, pitch, ratio, rows, pad, off: layer("#cc3342"), on: layer("#fff") };
+}
+function paint() {
+  const { width, height, pitch, ratio, rows, pad, off, on } = grid;
+  const full = Math.floor(checked / rows) * pitch, rest = checked % rows * pitch;
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  pen.clearRect(0, 0, width, height);
+  pen.drawImage(off, pad, pad, off.width / ratio, off.height / ratio);
+  for (const [x, w, h] of [[0, full, rows * pitch], [full, pitch, rest]]) {
+    if (!w || !h) continue;
+    pen.clearRect(x + pad, pad, w, h);
+    pen.drawImage(on, x * ratio, 0, w * ratio, h * ratio, x + pad, pad, w, h);
+  }
+  pen.fillStyle = "#000";
+  for (const rank of RANKS) {
+    pen.beginPath();
+    pen.arc(Math.floor((rank - 1) / rows) * pitch + pitch / 2 + pad, (rank - 1) % rows * pitch + pitch / 2 + pad, pitch * 1.45, 0, 7);
+    pen.fill();
+  }
+}
+wall.onclick = event => {
+  const row = Math.min(grid.rows - 1, Math.max(0, Math.floor((event.offsetY - grid.pad) / grid.pitch)));
+  const k = Math.max(0, Math.floor((event.offsetX - grid.pad) / grid.pitch)) * grid.rows + row + 1;
+  glide(Math.min(TOTAL, Math.max(MIN, k)));
+};
+$("budget").oninput = event => { cancelAnimationFrame(frame); show(toCount(+event.target.value), true); };
+$("more").onclick = () => glide(RANKS[found(checked)]);
+new ResizeObserver(() => { if (wall.clientWidth !== grid.width) { layout(); paint(); } }).observe(wall);
+layout();
+show(checked);
+</script>
+</body>
+</html>
