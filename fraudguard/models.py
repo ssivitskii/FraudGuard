@@ -22,7 +22,6 @@ def build_logreg_model(
         C=C,
         class_weight="balanced",
         max_iter=max_iter,
-        n_jobs=-1,
         random_state=42,
     )
 
