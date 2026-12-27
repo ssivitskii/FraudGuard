@@ -1,8 +1,6 @@
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/cover-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="docs/assets/readme/cover-light-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/cover-dark.svg">
-  <img src="docs/assets/readme/cover-light.svg" width="100%" alt="FraudGuard — Rare-event detection with a review budget">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/cover-poster-mobile.svg">
+  <img src="docs/assets/readme/cover-poster.svg" width="100%" alt="FraudGuard: finds card fraud when there is only time to check 1% of payments. 67 of 77 frauds found among 602 checked payments out of 60,140.">
 </picture>
 
 <p align="center">
